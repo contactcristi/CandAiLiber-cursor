@@ -1,0 +1,53 @@
+# Previne cache-ul pentru fișierele JS/CSS/HTML în timpul dezvoltării
+
+<IfModule mod_expires.c>
+    ExpiresActive on
+    ExpiresByType text/css "access plus 0 seconds"
+    ExpiresByType application/javascript "access plus 0 seconds"
+    ExpiresByType text/javascript "access plus 0 seconds"
+    ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(js|css|html)$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
+        Header set Pragma "no-cache"
+        Header set Expires 0
+    </FilesMatch>
+    
+    # Specific pentru index.html
+    <Files "index.html">
+        Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
+        Header set Pragma "no-cache"
+        Header set Expires 0
+    </Files>
+</IfModule>
+
+# Enable CORS for API endpoints
+
+<Files "_.php">
+Header always set Access-Control-Allow-Origin "_"
+Header always set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+Header always set Access-Control-Allow-Headers "Content-Type, Authorization"
+</Files>
+
+# Security for data directory
+
+<Directory "data">
+Require all denied
+</Directory>
+
+# Pretty URLs for API
+
+RewriteEngine On
+
+# API routes
+
+RewriteRule ^api/services/?$ api/get-services.php [L,QSA]
+RewriteRule ^api/services/save/?$ api/save-services.php [L,QSA]
+RewriteRule ^api/service/?$ api/service.php [L,QSA]
+
+# Error pages
+
+ErrorDocument 404 /404.html
+ErrorDocument 500 /500.html

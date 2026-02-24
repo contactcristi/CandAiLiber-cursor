@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🔍 Quick API Diagnostic</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #000; color: #0f0; }
+        .test { background: #111; padding: 10px; margin: 5px 0; border-radius: 3px; }
+        .error { color: #f00; } .success { color: #0f0; } .warning { color: #fa0; }
+        button { background: #333; color: #0f0; border: 1px solid #555; padding: 10px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>🔍 API vs Tester Diagnostic</h1>
+    <button onclick="testManual()">Test Manual URLs</button>
+    <button onclick="testDirect()">Test Direct Health</button>
+    <button onclick="testCORS()">Test CORS Issue</button>
+    <div id="results"></div>
+
+    <script>
+        function log(msg, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `test ${type}`;
+            div.innerHTML = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            document.getElementById('results').appendChild(div);
+        }
+
+        async function testManual() {
+            log('🧪 Testing manual URLs to identify the issue...', 'info');
+            
+            const tests = [
+                // Test different URL patterns
+                { name: 'Root domain', url: 'https://api.pentru.casa/' },
+                { name: 'Health (no v1)', url: 'https://api.pentru.casa/health' },
+                { name: 'Health (with v1)', url: 'https://api.pentru.casa/v1/health' },
+                { name: 'Index.php check', url: 'https://api.pentru.casa/index.php' },
+                { name: 'Public folder check', url: 'https://api.pentru.casa/public/' },
+                { name: 'Direct availability', url: 'https://api.pentru.casa/v1/provider/TEST/availability/now' }
+            ];
+
+            for (const test of tests) {
+                try {
+                    log(`Testing: ${test.name} - ${test.url}`, 'info');
+                    
+                    const response = await fetch(test.url, {
+                        method: 'GET',
+                        headers: { 'Accept': 'application/json' },
+                        mode: 'cors'
+                    });
+                    
+                    const status = response.status;
+                    const text = await response.text();
+                    
+                    if (status === 200) {
+                        log(`✅ ${test.name}: SUCCESS (${status}) - ${text.substring(0, 100)}`, 'success');
+                    } else if (status === 404) {
+                        log(`⚠️ ${test.name}: NOT FOUND (${status})`, 'warning');
+                    } else if (status === 500) {
+                        log(`❌ ${test.name}: SERVER ERROR (${status}) - ${text.substring(0, 100)}`, 'error');
+                    } else {
+                        log(`ℹ️ ${test.name}: ${status} - ${text.substring(0, 100)}`, 'warning');
+                    }
+                    
+                } catch (error) {
+                    log(`💥 ${test.name}: NETWORK ERROR - ${error.message}`, 'error');
+                }
+                
+                await new Promise(r => setTimeout(r, 500)); // Wait 500ms between tests
+            }
+        }
+
+        async function testDirect() {
+            log('🎯 Testing direct health endpoint with different methods...', 'info');
+            
+            const baseUrl = 'https://api.pentru.casa';
+            const healthUrls = [
+                '/health',
+                '/v1/health',
+                '/public/health',
+                '/index.php/health',
+                '/index.php/v1/health'
+            ];
+
+            for (const path of healthUrls) {
+                try {
+                    const url = baseUrl + path;
+                    log(`Direct test: ${url}`, 'info');
+                    
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'User-Agent': 'API-Diagnostic/1.0'
+                        }
+                    });
+                    
+                    log(`Response: ${response.status} ${response.statusText}`, 
+                        response.status === 200 ? 'success' : 
+                        response.status === 404 ? 'warning' : 'error');
+                    
+                    const responseText = await response.text();
+                    log(`Body: ${responseText.substring(0, 200)}...`, 'info');
+                    
+                } catch (error) {
+                    log(`Error: ${error.message}`, 'error');
+                }
+            }
+        }
+
+        async function testCORS() {
+            log('🌐 Testing CORS configuration...', 'info');
+            
+            try {
+                const response = await fetch('https://api.pentru.casa/v1/health', {
+                    method: 'OPTIONS',
+                    headers: {
+                        'Origin': window.location.origin,
+                        'Access-Control-Request-Method': 'GET',
+                        'Access-Control-Request-Headers': 'Content-Type'
+                    }
+                });
+                
+                log(`CORS Preflight: ${response.status}`, response.status === 200 ? 'success' : 'warning');
+                
+                const headers = {};
+                for (const [key, value] of response.headers.entries()) {
+                    headers[key] = value;
+                }
+                
+                log(`CORS Headers: ${JSON.stringify(headers, null, 2)}`, 'info');
+                
+            } catch (error) {
+                log(`CORS Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-run basic test on load
+        window.onload = () => {
+            log('🚀 API Diagnostic Tool Loaded', 'success');
+            log('Click buttons above to run specific diagnostics', 'info');
+            log('Current origin: ' + window.location.origin, 'info');
+        };
+    </script>
+</body>
+</html>

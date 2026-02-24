@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programează-te Online | Salon Cristi</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Client Enhancements -->
+    <link href="css/client-enhancements.css" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <style>
+        /* Mobile-first design */
+        :root {
+            --primary-color: #007bff;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --light-bg: #f8f9fa;
+            --dark-text: #343a40;
+            --border-radius: 12px;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+        }
+
+        .main-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), #0056b3);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+            margin-bottom: 5px;
+        }
+
+        .header .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            padding: 15px 20px;
+            background: var(--light-bg);
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #dee2e6;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin: 0 10px;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .step.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .step.completed {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .step::after {
+            content: '';
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 2px;
+            background: #dee2e6;
+            z-index: 1;
+        }
+
+        .step:last-child::after {
+            display: none;
+        }
+
+        .content {
+            padding: 30px 20px;
+            min-height: 60vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .appointment-card {
+            background: var(--light-bg);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            text-align: center;
+            margin-bottom: 25px;
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .appointment-card.highlighted {
+            border-color: var(--primary-color);
+            background: rgba(0, 123, 255, 0.05);
+        }
+
+        .appointment-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .appointment-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-bottom: 10px;
+        }
+
+        .appointment-subtitle {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 20px;
+        }
+
+        .appointment-details {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: var(--shadow);
+        }
+
+        .appointment-date {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .appointment-time {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-text);
+            margin-bottom: 10px;
+        }
+
+        .appointment-duration {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 15px;
+        }
+
+        .appointment-service {
+            font-size: 0.95rem;
+            color: var(--success-color);
+            font-weight: 500;
+        }
+
+        .btn-custom {
+            border-radius: var(--border-radius);
+            padding: 12px 25px;
+            font-weight: 600;
+            font-size: 1rem;
+            border: none;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary-color), #0056b3);
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+        }
+
+        .btn-outline-custom {
+            background: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-outline-custom:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .action-buttons {
+            margin-top: auto;
+            padding-top: 20px;
+        }
+
+        .action-buttons .btn {
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loader-text {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        /* Hidden screens */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Error state */
+        .error-card {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .error-icon {
+            font-size: 2rem;
+            color: var(--warning-color);
+            margin-bottom: 10px;
+        }
+
+        /* Service selection styles */
+        .services-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .services-header h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-bottom: 8px;
+        }
+
+        .services-header p {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin: 0;
+        }
+
+        .service-item {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .service-item:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 2px 8px rgba(0, 123, 255, 0.15);
+        }
+
+        .service-item.selected {
+            border-color: var(--primary-color);
+            background: rgba(0, 123, 255, 0.05);
+        }
+
+        .service-item.selected::after {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: var(--success-color);
+            font-size: 1.2rem;
+        }
+
+        .service-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-bottom: 5px;
+        }
+
+        .service-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        .service-duration {
+            background: var(--light-bg);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .service-price {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .selection-summary {
+            background: var(--light-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .summary-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-bottom: 10px;
+        }
+
+        .summary-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+        }
+
+        .summary-stat {
+            text-align: center;
+        }
+
+        .summary-stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: block;
+        }
+
+        .summary-stat-label {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .back-button {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.9);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 10;
+        }
+
+        .back-button:hover {
+            background: white;
+            box-shadow: var(--shadow);
+        }
+
+        /* Alternative dates styles */
+        .date-group {
+            margin-bottom: 25px;
+        }
+
+        .date-header {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--light-bg);
+        }
+
+        .intervals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+        }
+
+        .interval-card {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .interval-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 2px 8px rgba(0, 123, 255, 0.15);
+        }
+
+        .interval-card.selected {
+            border-color: var(--primary-color);
+            background: rgba(0, 123, 255, 0.05);
+        }
+
+        .interval-time {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-bottom: 2px;
+        }
+
+        .interval-duration {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .times-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .time-slot {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            padding: 8px 4px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .time-slot:hover {
+            border-color: var(--primary-color);
+        }
+
+        .time-slot.selected {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .alternatives-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .no-appointments {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+
+        .no-appointments i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Final booking styles */
+        .booking-summary {
+            background: var(--light-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .summary-row:last-child {
+            margin-bottom: 0;
+            font-weight: 600;
+            font-size: 1rem;
+            padding-top: 10px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .contact-form {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-bottom: 5px;
+            display: block;
+            font-size: 0.9rem;
+        }
+
+        .form-control-custom {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control-custom:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+
+        .sms-verification {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .verification-code {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .code-input {
+            width: 45px;
+            height: 45px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .success-message {
+            background: #d1edff;
+            border: 1px solid #b3d7ff;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            text-align: center;
+            color: var(--primary-color);
+        }
+
+        .success-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        /* Responsive adjustments */
+        @media (min-width: 576px) {
+            .main-container {
+                margin: 20px auto;
+                border-radius: var(--border-radius);
+                min-height: calc(100vh - 40px);
+            }
+        }
+
+        @media (min-width: 768px) {
+            .main-container {
+                max-width: 600px;
+            }
+            
+            .content {
+                padding: 40px 30px;
+            }
+            
+            .intervals-grid {
+                grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            }
+            
+            .times-grid {
+                grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Header -->
+        <div class="header">
+            <button class="back-button" id="back-button" style="display: none;">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h1><i class="fas fa-calendar-check"></i> Programează-te Online</h1>
+            <p class="subtitle">Pentru o programare eficientă, alege cea mai potrivită variantă</p>
+        </div>
+
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+            <div class="step active" id="step-1">1</div>
+            <div class="step" id="step-2">2</div>
+            <div class="step" id="step-3">3</div>
+            <div class="step" id="step-4">4</div>
+        </div>
+
+        <!-- Screen 1: Main Booking -->
+        <div class="screen active" id="screen-1">
+            <div class="content">
+                <!-- Loading State -->
+                <div class="loader active" id="initial-loader">
+                    <div class="spinner"></div>
+                    <div class="loader-text">Căutăm primul interval disponibil...</div>
+                </div>
+
+                <!-- Main Appointment Card -->
+                <div class="appointment-card highlighted" id="main-appointment" style="display: none;">
+                    <div class="appointment-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="appointment-title">Programează-te la</div>
+                    <div class="appointment-subtitle">Pentru o programare eficientă, alege din lista de servicii ca să crezi ca ai nevoie</div>
+                    
+                    <div class="appointment-details">
+                        <div class="appointment-date" id="suggested-date">Miercuri, 28 August</div>
+                        <div class="appointment-time" id="suggested-time">14:30</div>
+                        <div class="appointment-duration" id="suggested-duration">Durata medie estimată 60 minute (serviciu standard)</div>
+                        <div class="appointment-service" id="suggested-service">Următoarea programare: DD.MM la ora HH.mm</div>
+                    </div>
+                </div>
+
+                <!-- Error State -->
+                <div class="error-card" id="error-state" style="display: none;">
+                    <div class="error-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h5>Nu am găsit intervale disponibile</h5>
+                    <p>Ne pare rău, dar nu am găsit niciun interval liber în următoarele zile. Te rugăm să încerci din nou mai târziu sau să ne contactezi direct.</p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn btn-primary-custom btn-custom" id="btn-choose-services">
+                        <i class="fas fa-list"></i> Alege servicii
+                    </button>
+                    <button class="btn btn-outline-custom btn-custom" id="btn-other-date">
+                        <i class="fas fa-calendar"></i> Alta data/ora
+                    </button>
+                    <button class="btn btn-primary-custom btn-custom" id="btn-book-appointment" style="display: none;">
+                        <i class="fas fa-check"></i> Programează-te la <span id="book-time-display"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 2: Service Selection -->
+        <div class="screen" id="screen-2">
+            <div class="content">
+                <div class="services-header">
+                    <h2>Bifează serviciile dorite</h2>
+                    <p>Selectează serviciile de care ai nevoie pentru programarea ta</p>
+                </div>
+
+                <!-- Services List -->
+                <div id="services-list">
+                    <!-- Services will be populated by JavaScript -->
+                </div>
+
+                <!-- Selection Summary -->
+                <div class="selection-summary" id="selection-summary" style="display: none;">
+                    <div class="summary-title">Selecția ta curentă</div>
+                    <div class="summary-stats">
+                        <div class="summary-stat">
+                            <span class="summary-stat-value" id="selected-count">0</span>
+                            <span class="summary-stat-label">servicii</span>
+                        </div>
+                        <div class="summary-stat">
+                            <span class="summary-stat-value" id="total-duration">0</span>
+                            <span class="summary-stat-label">minute</span>
+                        </div>
+                        <div class="summary-stat">
+                            <span class="summary-stat-value" id="total-price">0</span>
+                            <span class="summary-stat-label">RON</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading State for Recalculation -->
+                <div class="loader" id="services-loader">
+                    <div class="spinner"></div>
+                    <div class="loader-text">Recalculăm cea mai bună oră pentru tine...</div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn btn-primary-custom btn-custom" id="btn-update-appointment" style="display: none;">
+                        <i class="fas fa-sync"></i> Actualizează programarea
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 3: Alternative Dates -->
+        <div class="screen" id="screen-3">
+            <div class="content">
+                <div class="alternatives-header">
+                    <h2>Alege o alternativă</h2>
+                    <p>Selectează data și ora care ți se potrivesc cel mai bine</p>
+                </div>
+
+                <!-- Loading State -->
+                <div class="loader active" id="alternatives-loader">
+                    <div class="spinner"></div>
+                    <div class="loader-text">Căutăm toate intervalele disponibile...</div>
+                </div>
+
+                <!-- Alternatives List -->
+                <div id="alternatives-list" style="display: none;">
+                    <!-- Alternatives will be populated by JavaScript -->
+                </div>
+
+                <!-- No alternatives found -->
+                <div class="no-appointments" id="no-alternatives" style="display: none;">
+                    <i class="fas fa-calendar-times"></i>
+                    <h5>Nu am găsit alternative</h5>
+                    <p>Ne pare rău, dar nu există intervale disponibile în perioada căutată.</p>
+                </div>
+
+                <!-- Selected Alternative Summary -->
+                <div class="appointment-details" id="selected-alternative" style="display: none;">
+                    <div class="appointment-date" id="alt-selected-date">-</div>
+                    <div class="appointment-time" id="alt-selected-time">-</div>
+                    <div class="appointment-duration" id="alt-selected-duration">-</div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn btn-primary-custom btn-custom" id="btn-confirm-alternative" style="display: none;">
+                        <i class="fas fa-check"></i> Am ales <span id="confirm-time-display">DD.MM ora hh.mm</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 4: Final Booking -->
+        <div class="screen" id="screen-4">
+            <div class="content">
+                <div class="services-header">
+                    <h2>Ultimul pas</h2>
+                    <p>Lasă-ne numărul de telefon mobil ca să te ținem la curent și să îți trimitem confirmarea</p>
+                </div>
+
+                <!-- Booking Summary -->
+                <div class="booking-summary">
+                    <div class="summary-row">
+                        <span>Data programării:</span>
+                        <span id="final-date">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Ora:</span>
+                        <span id="final-time">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Durata estimată:</span>
+                        <span id="final-duration">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Servicii selectate:</span>
+                        <span id="final-services">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Preț estimat:</span>
+                        <span id="final-price">- RON</span>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="contact-form">
+                    <div class="form-group">
+                        <label for="client-phone">Numărul de telefon *</label>
+                        <input type="tel" id="client-phone" class="form-control-custom" 
+                               placeholder="07xxxxxxxx" pattern="07[0-9]{8}" maxlength="10">
+                    </div>
+                    <div class="form-group">
+                        <label for="client-name">Identificator (numele, nr mașina, etc)</label>
+                        <input type="text" id="client-name" class="form-control-custom" 
+                               placeholder="Maxim 10 caractere" maxlength="10">
+                    </div>
+                </div>
+
+                <!-- SMS Verification -->
+                <div class="sms-verification" id="sms-verification" style="display: none;">
+                    <h5><i class="fas fa-sms"></i> Trimite cod SMS</h5>
+                    <p>Introdu mai jos codul primit prin SMS ca să confirmi programarea</p>
+                    
+                    <div class="verification-code">
+                        <input type="text" class="code-input" maxlength="1" data-index="0">
+                        <input type="text" class="code-input" maxlength="1" data-index="1">
+                        <input type="text" class="code-input" maxlength="1" data-index="2">
+                        <input type="text" class="code-input" maxlength="1" data-index="3">
+                        <input type="text" class="code-input" maxlength="1" data-index="4">
+                    </div>
+                </div>
+
+                <!-- Success Message -->
+                <div class="success-message" id="success-message" style="display: none;">
+                    <div class="success-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h4>Programarea confirmată!</h4>
+                    <p>Îți mulțumim! Programarea ta a fost confirmată cu succes. Vei primi un SMS de confirmare în scurt timp.</p>
+                </div>
+
+                <!-- No Availability Message -->
+                <div class="error-card" id="no-availability-message" style="display: none;">
+                    <div class="error-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <h5>Nu se poate face programarea</h5>
+                    <p>Ne pare rău, dar nu am găsit intervale disponibile pentru serviciile selectate. Te vom suna când avem o perioadă disponibilă.</p>
+                    
+                    <div class="contact-form" style="margin-top: 20px;">
+                        <div class="form-group">
+                            <label for="callback-phone">Numărul tău de telefon *</label>
+                            <input type="tel" id="callback-phone" class="form-control-custom" 
+                                   placeholder="07xxxxxxxx" pattern="07[0-9]{8}" maxlength="10">
+                        </div>
+                        <div class="form-group">
+                            <label for="callback-name">Numele tău</label>
+                            <input type="text" id="callback-name" class="form-control-custom" 
+                                   placeholder="Cum să te strigăm?" maxlength="30">
+                        </div>
+                        <div class="form-group">
+                            <label for="callback-service">Serviciul dorit</label>
+                            <input type="text" id="callback-service" class="form-control-custom" 
+                                   placeholder="Scurtă descriere" maxlength="50">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn btn-primary-custom btn-custom" id="btn-send-sms">
+                        <i class="fas fa-sms"></i> Trimite cod SMS
+                    </button>
+                    <button class="btn btn-primary-custom btn-custom" id="btn-verify-sms" style="display: none;">
+                        <i class="fas fa-check"></i> Confirmă programarea
+                    </button>
+                    <button class="btn btn-primary-custom btn-custom" id="btn-request-callback" style="display: none;">
+                        <i class="fas fa-phone"></i> Solicită apel de revenire
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/api-config.js?v=20250113"></script>
+    <script src="js/config.js"></script>
+    <script src="js/client-booking.js"></script>
+</body>
+</html>

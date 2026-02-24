@@ -1,0 +1,403 @@
+/* Timeline Styles - Design Gravitațional conform Brainstorming */
+
+/* Container principal cu efectul gravitațional */
+.timeline-grid {
+    position: relative;
+    background: linear-gradient(180deg, 
+        #e3f2fd 0%,
+        #f8f9fa 50%,
+        #fff3e0 100%
+    );
+    min-height: 700px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
+}
+
+/* Header cu orele */
+.timeline-hours {
+    display: flex;
+    border-bottom: 3px solid #2196f3;
+    background: linear-gradient(90deg, #ffffff 0%, #f0f8ff 100%);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.timeline-hour {
+    flex: 1;
+    min-width: 100px;
+    padding: 12px 8px;
+    text-align: center;
+    border-right: 1px solid #e1f5fe;
+    font-weight: 600;
+    font-size: 0.9em;
+    color: #1976d2;
+    transition: all 0.3s ease;
+}
+
+.timeline-hour:hover {
+    background-color: #e3f2fd;
+    transform: translateY(-1px);
+}
+
+.timeline-hour:last-child {
+    border-right: none;
+}
+
+/* Conținutul principal */
+.timeline-content {
+    position: relative;
+    min-height: 650px;
+    background: 
+        repeating-linear-gradient(90deg, 
+            transparent 0px,
+            transparent 99px,
+            rgba(33, 150, 243, 0.1) 100px,
+            rgba(33, 150, 243, 0.1) 101px,
+            transparent 102px,
+            transparent 200px
+        ),
+        linear-gradient(180deg, 
+            rgba(33, 150, 243, 0.03) 0%,
+            rgba(33, 150, 243, 0.08) 40%,
+            rgba(33, 150, 243, 0.15) 80%,
+            rgba(255, 193, 7, 0.25) 100%
+        );
+    background-size: 100px 100%, 100% 100%;
+}
+
+/* Container pentru slots */
+.timeline-slots {
+    position: relative;
+    padding: 10px 15px;
+    min-height: 630px;
+}
+
+/* Starea goală */
+.empty-timeline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 500px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 12px;
+    margin: 20px;
+}
+
+.empty-timeline-content {
+    padding: 2rem;
+    border: 2px dashed #dee2e6;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.9);
+}
+
+/* Linia ACUM */
+.current-time-line {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    height: 4px;
+    background: linear-gradient(90deg, 
+        transparent 0%, 
+        #dc3545 5%, 
+        #dc3545 95%, 
+        transparent 100%
+    );
+    z-index: 200;
+    box-shadow: 0 0 15px rgba(220, 53, 69, 0.8);
+    animation: currentTimePulse 2s ease-in-out infinite;
+    border-radius: 2px;
+}
+
+@keyframes currentTimePulse {
+    0%, 100% { 
+        box-shadow: 0 0 15px rgba(220, 53, 69, 0.8);
+        transform: scaleY(1);
+    }
+    50% { 
+        box-shadow: 0 0 25px rgba(220, 53, 69, 1);
+        transform: scaleY(1.3);
+    }
+}
+
+.current-time-indicator {
+    position: absolute;
+    right: -5px;
+    top: -15px;
+    background: #dc3545;
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px 0 0 20px;
+    font-size: 0.8em;
+    font-weight: bold;
+    box-shadow: -4px 0 12px rgba(220, 53, 69, 0.4);
+}
+
+/* SLOT STYLES */
+.timeline-slot {
+    position: absolute;
+    left: 15px;
+    right: 15px;
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    border: 2px solid rgba(255,255,255,0.3);
+    z-index: 50;
+    display: flex;
+    align-items: stretch;
+    min-height: 50px;
+    backdrop-filter: blur(10px);
+}
+
+.timeline-slot:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+    border-color: rgba(255,255,255,0.5);
+    z-index: 60;
+}
+
+/* Iconul slot-ului */
+.slot-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    min-height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    margin-right: 12px;
+    font-size: 1.2em;
+}
+
+/* Conținutul slot-ului */
+.slot-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 40px;
+}
+
+.slot-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.slot-time {
+    font-weight: 600;
+    line-height: 1.2;
+    opacity: 0.95;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+.slot-line2 {
+    margin-top: 4px; /* a bit more space between time and client name */
+}
+
+.slot-client-badge {
+    display: inline-block;
+    background: #000;
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: .2px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.2) inset;
+}
+}
+.time-slot .slot-line2 {
+    margin-top: 2px;
+}
+.time-slot .slot-client-strong {
+    font-weight: 800;
+    color: #fffbe6; /* high contrast tint over colored backgrounds */
+    text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+}
+
+.slot-actions {
+    display: flex;
+    gap: 6px;
+    opacity: 0.7;
+}
+
+.slot-service {
+    font-weight: 600;
+    font-size: 1em;
+    margin-bottom: 4px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+.slot-client {
+    font-size: 0.85em;
+    opacity: 0.9;
+    margin-bottom: 4px;
+}
+
+.slot-description {
+    font-size: 0.8em;
+    opacity: 0.8;
+    margin-bottom: 4px;
+}
+
+.slot-duration {
+    font-size: 0.75em;
+    opacity: 0.8;
+    font-weight: 500;
+}
+
+/* Indicatorul de prioritate */
+.slot-priority-indicator {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+    border: 2px solid;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7em;
+    font-weight: bold;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+/* TIPURI DE SLOT-URI */
+
+/* BOOKING */
+.slot-booking {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    color: white;
+}
+
+.slot-booking .slot-priority-indicator {
+    border-color: #007bff;
+    color: #007bff;
+}
+
+/* BUFFER */
+.slot-buffer {
+    background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+    color: #212529;
+    opacity: 0.9;
+}
+
+.slot-buffer .slot-priority-indicator {
+    border-color: #ffc107;
+    color: #ffc107;
+}
+
+/* PAUSE */
+.slot-pause {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    color: white;
+    border-style: dashed;
+}
+
+.slot-pause .slot-priority-indicator {
+    border-color: #6c757d;
+    color: #6c757d;
+}
+
+/* FIXED */
+.slot-fixed {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    color: white;
+    border: 3px solid #dc3545;
+}
+
+.slot-fixed .slot-priority-indicator {
+    border-color: #dc3545;
+    color: #dc3545;
+    background: #fff;
+}
+
+/* EFECTE GRAVITAȚIONALE */
+.gravity-urgent {
+    animation: gravitationalPull 4s ease-in-out infinite;
+}
+
+@keyframes gravitationalPull {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+}
+
+.gravity-normal {
+    animation: gravitationalFloat 6s ease-in-out infinite;
+}
+
+@keyframes gravitationalFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-1px); }
+}
+
+.gravity-flexible {
+    opacity: 0.9;
+    animation: gravitationalDrift 8s ease-in-out infinite;
+}
+
+@keyframes gravitationalDrift {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-0.5px) scale(0.999); }
+}
+
+/* STĂRI TEMPORALE */
+.slot-future {
+    opacity: 0.85;
+    filter: saturate(0.8);
+}
+
+.slot-active {
+    animation: activeSlotPulse 2s ease-in-out infinite;
+    border-color: #ffc107 !important;
+    z-index: 80;
+}
+
+@keyframes activeSlotPulse {
+    0%, 100% { 
+        box-shadow: 0 0 20px rgba(255, 193, 7, 0.6);
+    }
+    50% { 
+        box-shadow: 0 0 30px rgba(255, 193, 7, 0.8);
+    }
+}
+
+.slot-past {
+    opacity: 0.6;
+    filter: grayscale(0.3);
+}
+
+.slot-hover {
+    filter: brightness(1.1) saturate(1.2);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .timeline-hour {
+        min-width: 80px;
+        padding: 8px 4px;
+        font-size: 0.8em;
+    }
+    
+    .timeline-slot {
+        left: 10px;
+        right: 10px;
+        padding: 8px;
+        min-height: 40px;
+    }
+    
+    .slot-icon {
+        width: 30px;
+        min-height: 30px;
+        font-size: 1em;
+        margin-right: 8px;
+    }
+}

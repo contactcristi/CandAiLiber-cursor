@@ -1,0 +1,2 @@
+# This file ensures the cache directory is maintained in git
+# The directory will be empty by default but the structure is preserved

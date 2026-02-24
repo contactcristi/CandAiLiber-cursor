@@ -1,0 +1,246 @@
+# 🎯 Time Slot Engine - Git Ignore
+
+# ===================================================================
+# DEPENDENCIES & VENDOR
+# ===================================================================
+/vendor/
+composer.lock
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ===================================================================
+# ENVIRONMENT & CONFIGURATION
+# ===================================================================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ===================================================================
+# CACHE & TEMPORARY FILES
+# ===================================================================
+/storage/cache/*
+!/storage/cache/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/sessions/*
+!/storage/sessions/.gitkeep
+/storage/tmp/*
+!/storage/tmp/.gitkeep
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# ===================================================================
+# LOGS & DEBUGGING
+# ===================================================================
+*.log
+logs/
+error_log
+debug.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ===================================================================
+# OPERATING SYSTEM FILES
+# ===================================================================
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msm
+*.msp
+*.lnk
+
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Icon?
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ===================================================================
+# IDE & EDITOR FILES
+# ===================================================================
+
+# Visual Studio Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# PhpStorm / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+Session.vim
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# Atom
+.atom/
+
+# ===================================================================
+# PHP SPECIFIC
+# ===================================================================
+phpunit.xml
+.phpunit.result.cache
+/phpunit.xml.dist
+/.php_cs.cache
+/.phpcs.xml
+/.phpmd.xml
+
+# ===================================================================
+# BACKUP & ARCHIVE FILES
+# ===================================================================
+*.backup
+*.bak
+*.old
+*.orig
+*.save
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+
+# Database backups
+*.sql
+*.dump
+*.sqlite
+*.db
+
+# ===================================================================
+# SECURITY & SENSITIVE DATA
+# ===================================================================
+/config/secrets.php
+private_key*
+public_key*
+*.pem
+*.key
+*.crt
+*.p12
+*.jks
+ssh_config
+known_hosts
+
+# ===================================================================
+# DEVELOPMENT & TESTING
+# ===================================================================
+/tests/coverage/
+/tests/reports/
+/build/
+/dist/
+coverage.xml
+phpunit.xml
+behat.yml
+.cucumber/
+
+# ===================================================================
+# DEPLOYMENT & PRODUCTION
+# ===================================================================
+/deploy/
+deployment.log
+.deployment
+.htpasswd
+
+# ===================================================================
+# PACKAGE MANAGERS
+# ===================================================================
+composer.phar
+/phar/
+vendor.tar.gz
+
+# ===================================================================
+# DOCUMENTATION BUILDS
+# ===================================================================
+/docs/build/
+/docs/_build/
+/docs/api/
+
+# ===================================================================
+# PERFORMANCE & PROFILING
+# ===================================================================
+*.profile
+*.prof
+xhprof_*
+blackfire.io
+.blackfire.yml
+
+# ===================================================================
+# MONITORING & ANALYTICS
+# ===================================================================
+newrelic.ini
+/storage/app/analytics/
+/storage/app/metrics/
+
+# ===================================================================
+# API & INTEGRATION TESTING
+# ===================================================================
+/postman/
+insomnia.json
+.httpie/
+requests.http
+
+# ===================================================================
+# CUSTOM PROJECT FILES
+# ===================================================================
+
+# Time Slot Engine specific
+/storage/optimization_cache/
+/storage/gravitational_cache/
+*.gravitation.cache
+optimization_*.log
+gravity_*.log
+
+# Client integration files (will be in PARTEA 2)
+/client_configs/
+/integration_tests/
+
+# Provider dashboard files (will be in PARTEA 3)  
+/dashboard_assets/
+/dashboard_builds/
+
+# ===================================================================
+# KEEP THESE DIRECTORIES BUT IGNORE CONTENTS
+# ===================================================================
+# Use .gitkeep files to maintain directory structure

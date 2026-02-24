@@ -1,0 +1,34 @@
+{
+  "11111": {
+    "weburl": "https://zamolxes.eu/partea2-html",
+    "idprestator": "cristi",
+    "admin": true,
+    "expires_in_days": 30,
+    "api_key": "sk_cristi_prod_xxxxxxxxxxxxxxxx",
+    "api_base_url": "https://api.emeniu.com/api"
+  },
+  "22222": {
+    "weburl": "https://zamolxes.eu/partea2-html",
+    "idprestator": "diana",
+    "admin": true,
+    "expires_in_days": 30,
+    "api_key": "sk_diana_prod_xxxxxxxxxxxxxxxx",
+    "api_base_url": "https://api.emeniu.com/api"
+  },
+  "MaE25": {
+    "weburl": "https://spalatoriebejan.com/clientpart",
+    "idprestator": "SpalBejan",
+    "admin": true,
+    "expires_in_days": 30,
+    "api_key": "sk_spalbejan_prod_xxxxxxxxxxxxxxxx",
+    "api_base_url": "https://api.emeniu.com/api"
+  },
+  "EMENIU": {
+    "weburl": "https://emeniu.com",
+    "idprestator": "emeniu_demo",
+    "admin": true,
+    "expires_in_days": 30,
+    "api_key": "sk_emeniu_prod_xxxxxxxxxxxxxxxx",
+    "api_base_url": "https://api.emeniu.com/api"
+  }
+}

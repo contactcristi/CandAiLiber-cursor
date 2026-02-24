@@ -1,0 +1,260 @@
+N8N workflow - Check availability and detect overlaps
+
+Purpose:
+- Check database integrity (no overlapping slots) for a given date
+- If no overlaps, fetch free intervals (availability window) for that date (and optional suggestions)
+- The workflow throws an error (and can stop or notify) if overlaps are detected
+
+Variables (set in n8n credentials / environment / workflow variables):
+- PROVIDER_ID   -> e.g. SpalBejan
+- API_KEY       -> e.g. sk_spalbejan_prod_xxxxxxxxxxxxxxxx
+- DATE          -> YYYY-MM-DD (date to check)
+- MIN_DURATION  -> minutes (min slot length filter when fetching availability)
+- HOURS_WINDOW  -> hours to scan for window (use 24 to scan whole day)
+- START_HOUR / END_HOUR -> optional business hours limits to pass to endpoints
+
+Overview of nodes & order:
+1) HTTP Request (GET) -> "Get all slots for date"
+2) Function (JS) -> "Check overlaps in returned slots" (throws an error if any overlaps)
+3) HTTP Request (GET) -> "Get availability window" (returns available_slots)
+4) (Optional) HTTP Request (GET) -> "Get suggestions for requested duration"
+5) Continue/Output or error handling nodes (Send notification, Stop, etc.)
+
+Detailed n8n node configuration (copy-paste friendly)
+
+NODE #1 - Get all slots for the date
+- Type: HTTP Request
+- Method: GET
+- URL: https://api.emeniu.com/api/v1/provider/{{PROVIDER_ID}}/slots/date/{{DATE}}
+- Headers:
+  - X-API-Key: {{API_KEY}}
+  - Content-Type: application/json
+- Query: none
+- Note: This returns a JSON payload with `data.slots` array and `data.count`.
+
+Expected response fragment (example):
+{
+  "success": true,
+  "data": {
+    "provider_id": "SpalBejan",
+    "date": "2025-12-05",
+    "slots": [
+      { "id":"a1", "start_time":"08:00:00", "duration_minutes":30, "end_time":"08:30:00", ...},
+      { "id":"a2", "start_time":"09:00:00", "duration_minutes":45, "end_time":"09:45:00", ...}
+    ],
+    "count": 2
+  }
+}
+
+NODE #2 - Function (Check overlaps)
+- Type: Function
+- Purpose: examine `items[0].json.data.slots` and detect pairwise overlaps
+- If found: throw an error (or return an object flagged as error) — to fail the workflow
+- Paste this JS in the function node's code area:
+
+// n8n Function node: check overlaps and compute overlap pairs
+const raw = items[0].json || {};
+const slots = raw.data?.slots || [];
+
+function toMinutes(t) {
+  if (!t) return 0;
+  const parts = t.split(":").map(Number);
+  return parts[0]*60 + (parts[1]||0);
+}
+
+function overlaps(aStart, aEnd, bStart, bEnd) {
+  return (aStart < bEnd) && (aEnd > bStart);
+}
+
+const overlapsFound = [];
+for (let i = 0; i < slots.length; i++) {
+  const a = slots[i];
+  const aStart = toMinutes(a.start_time);
+  const aEnd = a.end_time ? toMinutes(a.end_time) : (aStart + (a.duration_minutes || 0));
+  for (let j = i + 1; j < slots.length; j++) {
+    const b = slots[j];
+    const bStart = toMinutes(b.start_time);
+    const bEnd = b.end_time ? toMinutes(b.end_time) : (bStart + (b.duration_minutes || 0));
+    if (overlaps(aStart, aEnd, bStart, bEnd)) {
+      overlapsFound.push({
+        slotA: a.id, slotB: b.id,
+        a_start: a.start_time, a_end: a.end_time || null,
+        b_start: b.start_time, b_end: b.end_time || null,
+        overlap_minutes: Math.round(Math.min(aEnd, bEnd) - Math.max(aStart, bStart))
+      });
+    }
+  }
+}
+
+if (overlapsFound.length) {
+  // Throwing will mark the node as failed in n8n; you can catch this with an 'Error Trigger' or Catch node
+  throw new Error(JSON.stringify({
+    success: false,
+    error: 'DATA_INCONSISTENCY_OVERLAP_EXISTS',
+    message: 'Overlapping slots detected in the database for the requested date.',
+    overlaps: overlapsFound
+  }));
+}
+
+// No overlaps - pass through
+return [{ json: { success: true, message: 'No overlaps detected', count: slots.length } }];
+
+NODE #3 - Get availability window (only reachable if #2 does not throw)
+- Type: HTTP Request
+- Method: GET
+- URL: https://api.emeniu.com/api/v1/provider/{{PROVIDER_ID}}/availability/window
+- Query Parameters:
+  - date={{DATE}}
+  - hours={{HOURS_WINDOW}}   (e.g. 24)
+  - min_duration={{MIN_DURATION}}
+  - start_hour={{START_HOUR}}   (optional)
+  - end_hour={{END_HOUR}}       (optional)
+- Headers:
+  - X-API-Key: {{API_KEY}}
+  - Content-Type: application/json
+
+Response contains `data.available_slots` (an array of free intervals), `data.window` (from, to, duration_hours, date), `data.statistics`.
+
+NODE #4 (Optional) - Get suggestions for a desired duration
+- Type: HTTP Request
+- Method: GET
+- URL: https://api.emeniu.com/api/v1/provider/{{PROVIDER_ID}}/availability/suggest
+- Query:
+  - date={{DATE}}
+  - duration={{DESIRED_DURATION_MINUTES}}
+  - start_hour={{START_HOUR}}
+  - end_hour={{END_HOUR}}
+- Headers: as above
+
+Response contains `data.suggestions` with scored recommendations.
+
+NODE #5 - handle output or notification
+- If success: continue to save or notify the results (e.g. write to Google Sheet, send Slack, etc.)
+- If the Function node threw: use an Error Trigger / Catch node in n8n to capture the thrown JSON and perform a notification (email/slack) with the overlap details.
+
+---
+Implementation tips & best practices for n8n
+- Create workflow variables or 
+---
+
+### Ready-to-import n8n workflow JSON (paste into n8n -> Import)
+
+Note: This workflow uses workflow variables (set them in n8n workflow settings):
+- PROVIDER_ID
+- API_KEY
+- DATE (YYYY-MM-DD)
+- MIN_DURATION (minutes)
+- HOURS_WINDOW (hours, e.g. 24)
+- START_HOUR / END_HOUR (optional business hours)
+
+Paste the following JSON into n8n (Import):
+
+{
+  "name": "Check Availability & Overlap",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Start",
+      "type": "n8n-nodes-base.start",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "id": "1"
+    },
+    {
+      "parameters": {
+        "requestMethod": "GET",
+        "url": "=https://api.emeniu.com/api/v1/provider/{{$workflow.variables.PROVIDER_ID}}/slots/date/{{$workflow.variables.DATE}}",
+        "options": {},
+        "headerParametersUi": {
+          "parameter": [
+            { "name": "X-API-Key", "value": "={{$workflow.variables.API_KEY}}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "responseFormat": "json"
+      },
+      "name": "Get Slots By Date",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [450, 300],
+      "id": "2"
+    },
+    {
+      "parameters": {
+        "functionCode": "// Check overlaps and throw on conflict\nconst raw = items[0].json || {};\nconst slots = raw.data?.slots || [];\nfunction toMinutes(t) { if (!t) return 0; const parts = t.split(':').map(Number); return parts[0]*60 + (parts[1]||0); }\nfunction overlaps(aStart, aEnd, bStart, bEnd) { return (aStart < bEnd) && (aEnd > bStart); }\nconst overlapsFound = [];\nfor (let i = 0; i < slots.length; i++) {\n  const a = slots[i];\n  const aStart = toMinutes(a.start_time);\n  const aEnd = a.end_time ? toMinutes(a.end_time) : (aStart + (a.duration_minutes || 0));\n  for (let j = i + 1; j < slots.length; j++) {\n    const b = slots[j];\n    const bStart = toMinutes(b.start_time);\n    const bEnd = b.end_time ? toMinutes(b.end_time) : (bStart + (b.duration_minutes || 0));\n    if (overlaps(aStart, aEnd, bStart, bEnd)) {\n      overlapsFound.push({ slotA: a.id, slotB: b.id, a_start: a.start_time, a_end: a.end_time || null, b_start: b.start_time, b_end: b.end_time || null, overlap_minutes: Math.round(Math.min(aEnd, bEnd) - Math.max(aStart, bStart)) });\n    }\n  }\n}\nif (overlapsFound.length) {\n  throw new Error(JSON.stringify({ success: false, error: 'DATA_INCONSISTENCY_OVERLAP_EXISTS', message: 'Overlapping slots detected in DB', overlaps: overlapsFound }));\n}\nreturn [{ json: { success: true, message: 'No overlaps detected', count: slots.length } }];"
+      },
+      "name": "Check Overlaps",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [650, 300],
+      "id": "3"
+    },
+    {
+      "parameters": {
+        "requestMethod": "GET",
+        "url": "=https://api.emeniu.com/api/v1/provider/{{$workflow.variables.PROVIDER_ID}}/availability/window",
+        "options": {},
+        "queryParametersUi": {
+          "parameter": [
+            { "name": "date", "value": "={{$workflow.variables.DATE}}" },
+            { "name": "hours", "value": "={{$workflow.variables.HOURS_WINDOW}}" },
+            { "name": "min_duration", "value": "={{$workflow.variables.MIN_DURATION}}" }
+          ]
+        },
+        "headerParametersUi": { "parameter": [ { "name": "X-API-Key", "value": "={{$workflow.variables.API_KEY}}" } ] },
+        "responseFormat": "json"
+      },
+      "name": "Get Availability Window",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [850, 300],
+      "id": "4"
+    },
+    {
+      "parameters": {
+        "requestMethod": "GET",
+        "url": "=https://api.emeniu.com/api/v1/provider/{{$workflow.variables.PROVIDER_ID}}/availability/segments",
+        "options": {},
+        "queryParametersUi": {
+          "parameter": [
+            { "name": "date", "value": "={{$workflow.variables.DATE}}" },
+            { "name": "from", "value": "=00:00" },
+            { "name": "hours", "value": "={{$workflow.variables.HOURS_WINDOW}}" },
+            { "name": "min_duration", "value": "={{$workflow.variables.MIN_DURATION}}" },
+            { "name": "start_hour", "value": "={{$workflow.variables.START_HOUR}}" },
+            { "name": "end_hour", "value": "={{$workflow.variables.END_HOUR}}" },
+            { "name": "step_minutes", "value": "=5" },
+            { "name": "step_alignment", "value": "=ceil" },
+            { "name": "max_results", "value": "=100" },
+            { "name": "max_total_results", "value": "=200" }
+          ]
+        },
+        "headerParametersUi": { "parameter": [ { "name": "X-API-Key", "value": "={{$workflow.variables.API_KEY}}" } ] },
+        "responseFormat": "json"
+      },
+      "name": "Get Availability Segments",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [950, 300],
+      "id": "6"
+    },
+    {
+      "parameters": { },
+      "name": "NoOp / Success",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1050, 300],
+      "id": "5"
+    }
+  ],
+  "connections": {
+    "Start": { "main": [[{ "node": "Get Slots By Date", "type": "main", "index": 0 }]] },
+    "Get Slots By Date": { "main": [[{ "node": "Check Overlaps", "type": "main", "index": 0 }]] },
+    "Check Overlaps": { "main": [[{ "node": "Get Availability Window", "type": "main", "index": 0 }]] },
+    "Get Availability Window": { "main": [[{ "node": "Get Availability Segments", "type": "main", "index": 0 }]] },
+    "Get Availability Segments": { "main": [[{ "node": "NoOp / Success", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": {},
+  "id": "check-availability-and-overlap"
+}
